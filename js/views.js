@@ -116,7 +116,7 @@ function formView() {
 <section class="card"><h2>${t('general')}</h2><div class="field"><label for="name">${t('segmentName')} *</label><div><input type="text" class="text" id="name" maxlength="100" autocomplete="off" value="${f.name}" data-in="name" placeholder="${t('namePlaceholder')}" aria-required="true" aria-invalid="${taken ? 'true' : 'false'}" aria-describedby="name-err"><p class="hint red" id="name-err" role="alert" ${on(!taken, 'hidden')}>${taken && t('nameTaken')}</p></div></div></section>
 <section class="card"><div class="head"><h2>${t('logicTitle')}</h2><span class="small muted">${t('logicHint')}</span></div>${f.groups.map((g, i) => html`${i > 0 && html`<div class="and"><span>AND</span></div>`}${groupView(g, i)}`)}<div><button type="button" class="link" data-act="add-group">${icon('plus', GREEN)}${t('addGroup')}</button></div></section>
 <section class="card"><h2>${t('access')}</h2><div class="field"><span class="lab">${t('dsps')} *</span>${dspView(f)}</div></section></div>${resultView(f)}</div></main>
-<div class="foot"><button type="button" class="btn main" data-act="save" ${on(!ok, 'disabled')}>${t('save')}</button>${item && html`<button type="button" class="btn" data-act="save" data-stay="1" ${on(!ok, 'disabled')}>${t('apply')}</button>`}<a class="btn" href="#/">${t('cancel')}</a></div>`;
+<div class="foot"><button type="button" class="btn main" data-act="save" ${on(!ok, 'disabled')}>${t(item ? 'save' : 'create')}</button>${item && html`<button type="button" class="btn" data-act="save" data-stay="1" ${on(!ok, 'disabled')}>${t('apply')}</button>`}<a class="btn" href="#/">${t('cancel')}</a></div>`;
 }
 
 /* ---------- Pop-ups ---------- */
