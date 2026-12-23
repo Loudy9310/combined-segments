@@ -147,7 +147,7 @@ const actions = {
   account(el) { switchAccount(el.dataset.v); },
   reset() { store.resetAll(); switchAccount(app.accountId); },
 
-  sort({ dataset: { col } }) { const s = ui.sort; ui.sort = s?.col !== col ? { col, dir: 'asc' } : s.dir === 'asc' ? { col, dir: 'desc' } : null; ui.page = 0; },
+  sort({ dataset: { col } }) { const s = m.currentSort(); ui.sort = { col, dir: s.col !== col ? m.firstDir(col) : s.dir === 'asc' ? 'desc' : 'asc' }; ui.page = 0; },
   page(el) { ui.page += Number(el.dataset.d); },
   async toggle(el) {
     const item = m.itemById(el.dataset.id);

@@ -5,7 +5,7 @@ import { t, day, dayKey, fromKey, fmtDate } from './ui.js';
 
 export const app = { accountId: 'agency', state: null, route: { name: 'table' } };
 export const ui = {};
-export function resetTableUi() { Object.assign(ui, { q: '', sort: null, filters: {}, page: 0, range: null, newId: null }); }
+export function resetTableUi() { Object.assign(ui, { q: '', sort: { col: 'id', dir: 'desc' }, filters: {}, page: 0, range: null, newId: null }); }
 resetTableUi();
 Object.assign(ui, { pop: null, modal: null, draft: null, form: null });
 
@@ -53,16 +53,21 @@ export function filterOptions(col) {
 
 const idNum = r => Number(r.item.id.slice(4));
 const SORT = { id: idNum, segment: r => r.item.name.toLowerCase(), created: r => r.item.createdAt, modified: r => r.item.modifiedAt, users: r => r.size?.size ?? 0, cpm: r => r.cpm, requests: r => r.requests, matches: r => r.matches, rate: r => r.rate };
+export const firstDir = col => col === 'segment' ? 'asc' : 'desc';   // names from A, everything else from the newest or the biggest
+/* The table is always sorted by a visible column. If a preset hides that column, the newest rows go first. */
+export function currentSort() {
+  const cols = activeCols();
+  if (cols.includes(ui.sort.col)) return ui.sort;
+  const col = ['id', 'created', 'segment'].find(c => cols.includes(c));
+  return { col, dir: firstDir(col) };
+}
 export function visibleRows() {
   const q = ui.q.trim().toLowerCase(), f = ui.filters;
   const rows = app.state.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)).map(rowOf)
     .filter(r => (!f.segment || f.segment.includes(r.item.id)) && (!f.activity || f.activity.includes(r.act)) && (!f.owners || r.owners.some(o => f.owners.includes(o))));
   rows.sort((a, b) => idNum(b) - idNum(a));
-  if (ui.sort) {
-    const v = SORT[ui.sort.col], k = ui.sort.dir === 'asc' ? 1 : -1;
-    rows.sort((a, b) => { const x = v(a), y = v(b); return k * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
-  }
-  return rows;
+  const sort = currentSort(), v = SORT[sort.col], k = sort.dir === 'asc' ? 1 : -1;
+  return rows.sort((a, b) => { const x = v(a), y = v(b); return k * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
 }
 
 /* ---------- Table presets ---------- */

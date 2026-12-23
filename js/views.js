@@ -60,9 +60,9 @@ const colName = id => t(COLS[id].label);
 const cellClass = (id, i, cols) => (COLS[id].right ? 'r' : '') + (i && !COLS[id].right !== !COLS[cols[i - 1]].right ? ' split' : '');
 
 function th(id, i, cols) {
-  const c = COLS[id], s = ui.sort?.col === id ? ui.sort.dir : null, active = !!ui.filters[id], name = colName(id);
+  const c = COLS[id], sort = m.currentSort(), s = sort.col === id ? sort.dir : null, active = !!ui.filters[id], name = colName(id);
   const label = c.sort
-    ? html`<button type="button" data-act="sort" data-col="${id}" data-f="sort-${id}" ${c.tip ? html`data-tip="${t(c.tip)}"` : html`title="${t(s === 'asc' ? 'sortDesc' : 'sortAsc')}"`}>${name}${s && icon(s === 'asc' ? 'sortAsc' : 'sortDesc', GREEN, 12)}</button>`
+    ? html`<button type="button" data-act="sort" data-col="${id}" data-f="sort-${id}" ${c.tip ? html`data-tip="${t(c.tip)}"` : html`title="${t((s ? s === 'asc' : m.firstDir(id) === 'desc') ? 'sortDesc' : 'sortAsc')}"`}>${name}${s && icon(s === 'asc' ? 'sortAsc' : 'sortDesc', GREEN, 12)}</button>`
     : name;
   const filter = c.filter && html`<button type="button" data-act="pop" data-pop="filter:${id}" aria-label="${t('filterBy', { name })}" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'filter:' + id ? 'true' : 'false'}">${icon('filter', GREEN, 14, 2, active ? GREEN : 'none')}</button>`;
   return html`<th scope="col" class="${cellClass(id, i, cols)}" style="width:${(c.w / cols.reduce((a, x) => a + COLS[x].w, 3) * 100).toFixed(2)}%" ${on(s, `aria-sort="${s === 'asc' ? 'ascending' : 'descending'}"`)}><span class="th">${label}${filter}</span></th>`;
