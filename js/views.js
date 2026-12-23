@@ -53,14 +53,16 @@ const COLS = {
   rate: { w: 6.5, label: 'colRate', sort: true, right: true, tip: 'rateHint', cell: r => statCell(r, r.matches, r.matches ? (r.rate * 100).toFixed(2) + '%' : '0%') }
 };
 const colName = id => t(COLS[id].label);
+/* Right-aligned columns are metrics. A vertical line separates them from the descriptive columns, in any preset. */
+const cellClass = (id, i, cols) => (COLS[id].right ? 'r' : '') + (i && !COLS[id].right !== !COLS[cols[i - 1]].right ? ' split' : '');
 
-function th(id) {
+function th(id, i, cols) {
   const c = COLS[id], s = ui.sort?.col === id ? ui.sort.dir : null, active = !!ui.filters[id], name = colName(id);
   const label = c.sort
     ? html`<button type="button" data-act="sort" data-col="${id}" data-f="sort-${id}" ${c.tip ? html`data-tip="${t(c.tip)}"` : html`title="${t(s === 'asc' ? 'sortDesc' : 'sortAsc')}"`}>${name}${s && icon(s === 'asc' ? 'sortAsc' : 'sortDesc', GREEN, 12)}</button>`
     : name;
   const filter = c.filter && html`<button type="button" data-act="pop" data-pop="filter:${id}" aria-label="${t('filterBy', { name })}" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'filter:' + id ? 'true' : 'false'}">${icon('filter', GREEN, 14, 2, active ? GREEN : 'none')}</button>`;
-  return html`<th scope="col" class="${c.right ? 'r' : ''}" style="width:${c.w}%" ${on(s, `aria-sort="${s === 'asc' ? 'ascending' : 'descending'}"`)}><span class="th">${label}${filter}</span></th>`;
+  return html`<th scope="col" class="${cellClass(id, i, cols)}" style="width:${c.w}%" ${on(s, `aria-sort="${s === 'asc' ? 'ascending' : 'descending'}"`)}><span class="th">${label}${filter}</span></th>`;
 }
 
 function tableView() {
@@ -75,7 +77,7 @@ function tableView() {
 <div><span class="upd">${icon('refresh', GREEN)}${t('recalculated', { time: time(lastUpdate()) })}</span>
 <button type="button" class="pill" style="width:240px" data-act="pop" data-pop="cal" aria-label="${t('period', { range })}" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'cal' ? 'true' : 'false'}"><span>${range}</span>${icon('calendar')}</button></div></div>
 <div class="tbl"><table class="t ${cols.length < 8 ? 'few' : ''}"><thead><tr>${cols.map(th)}<th scope="col" class="r" style="width:3.5%"><span class="th"><button type="button" class="ico" style="margin:-6px 0" data-act="pop" data-pop="preset:gear" aria-label="${t('colActions')}. ${t('presetColumns')}" title="${t('presetColumns')}" aria-haspopup="true">${icon('gear')}</button></span></th></tr></thead>
-<tbody>${shown.length ? shown.map(r => html`<tr class="${ui.newId === r.item.id ? 'new' : ''}">${cols.map(id => id === 'segment' ? html`<th scope="row">${COLS[id].cell(r)}</th>` : html`<td class="${COLS[id].right ? 'r' : ''}">${COLS[id].cell(r)}</td>`)}<td><span class="end"><a class="ico" href="#/new?from=${r.item.id}" title="${t('duplicate')}" aria-label="${t('duplicate')}: ${r.item.name}">${icon('copy', GREEN)}</a></span></td></tr>`) : html`<tr><td class="none" colspan="${cols.length + 1}">${t('noResults')}</td></tr>`}</tbody></table>
+<tbody>${shown.length ? shown.map(r => html`<tr class="${ui.newId === r.item.id ? 'new' : ''}">${cols.map((id, i) => id === 'segment' ? html`<th scope="row" class="${cellClass(id, i, cols)}">${COLS[id].cell(r)}</th>` : html`<td class="${cellClass(id, i, cols)}">${COLS[id].cell(r)}</td>`)}<td><span class="end"><a class="ico" href="#/new?from=${r.item.id}" title="${t('duplicate')}" aria-label="${t('duplicate')}: ${r.item.name}">${icon('copy', GREEN)}</a></span></td></tr>`) : html`<tr><td class="none" colspan="${cols.length + 1}">${t('noResults')}</td></tr>`}</tbody></table>
 ${rows.length > 0 && html`<div class="pages"><button type="button" class="ico" data-act="page" data-d="-1" aria-label="${t('previousPage')}" ${on(!ui.page, 'disabled')}>${icon('left', ui.page ? GREEN : GREY)}</button>${t('pages', { from: from + 1, to: from + shown.length, total: rows.length })}<button type="button" class="ico" data-act="page" data-d="1" aria-label="${t('nextPage')}" ${on(ui.page >= pages - 1, 'disabled')}>${icon('right', ui.page < pages - 1 ? GREEN : GREY)}</button></div>`}</div></main>`;
 }
 

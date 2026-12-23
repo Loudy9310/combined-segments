@@ -88,6 +88,7 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 .t th,.t td{text-align:left;padding:0 8px;height:49px;border-top:1px solid #DCE2E0;white-space:nowrap}
 .t thead th{height:auto;padding:12px 8px;border-top:0;background:#F6F9F7;color:#55605C;font-size:12px;line-height:16px;font-weight:500}
 .t .r{text-align:right}
+.t .split{border-left:1px solid #DCE2E0}
 .t th:first-child,.t td:first-child{padding-left:16px}
 .t th:last-child,.t td:last-child{padding-right:16px}
 .t tbody th{font-weight:500}
