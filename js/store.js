@@ -14,6 +14,17 @@ function write(key, value) {
 
 const fresh = id => ({ items: id === 'agency' ? structuredClone(COMBINED) : [], nextId: NEXT_ID, presets: [], presetId: 'default' });
 
+/* Demo items get real dates when they are first loaded; from then on the dates are stored. */
+function withDates(state) {
+  const at = days => { const d = new Date(); d.setDate(d.getDate() - days); return days ? d.setHours(12, 0, 0, 0) : d.getTime(); };
+  state.items.forEach(i => {
+    const seed = COMBINED.find(c => c.id === i.id) ?? i;
+    i.createdAt ??= at(seed.createdDaysAgo ?? 0);
+    i.modifiedAt ??= at(seed.modifiedDaysAgo ?? seed.createdDaysAgo ?? 0);
+  });
+  return state;
+}
+
 export const isOwnKey = key => key === null || key.startsWith(PREFIX);
 export const loadLang = () => read('lang') === 'ua' ? 'ua' : 'en';
 export const saveLang = v => write('lang', v);
@@ -22,6 +33,6 @@ export const saveAccountId = v => write('account', v);
 export const saveState = (id, state) => write('state:' + id, state);
 export function loadState(id) {
   const s = read('state:' + id);
-  return s && Array.isArray(s.items) && Array.isArray(s.presets) && s.nextId >= NEXT_ID ? s : fresh(id);
+  return withDates(s && Array.isArray(s.items) && Array.isArray(s.presets) && s.nextId >= NEXT_ID ? s : fresh(id));
 }
 export function resetAll() { ACCOUNTS.forEach(a => saveState(a.id, fresh(a.id))); }

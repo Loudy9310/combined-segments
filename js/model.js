@@ -25,7 +25,7 @@ function stable(text) {   // 0..1, always the same for the same text
 function requestsIn(item) {
   const total = Object.values(item.requests).reduce((a, r) => a + r.count, 0);
   if (!total) return 0;
-  const [from, to] = period(), today = dayKey(day()), yesterday = dayKey(day(-1)), created = dayKey(day(-item.createdDaysAgo));
+  const [from, to] = period(), today = dayKey(day()), yesterday = dayKey(day(-1)), created = dayKey(new Date(item.createdAt));
   const part = k => Math.round(total / 2 * (0.85 + 0.3 * stable(item.id + k)));
   let sum = 0;
   for (let d = fromKey(from > created ? from : created); dayKey(d) <= to; d = day(1, d)) {
@@ -52,7 +52,7 @@ export function filterOptions(col) {
 }
 
 const idNum = r => Number(r.item.id.slice(4));
-const SORT = { id: idNum, segment: r => r.item.name.toLowerCase(), users: r => r.size?.size ?? 0, cpm: r => r.cpm, requests: r => r.requests, matches: r => r.matches, rate: r => r.rate };
+const SORT = { id: idNum, segment: r => r.item.name.toLowerCase(), created: r => r.item.createdAt, modified: r => r.item.modifiedAt, users: r => r.size?.size ?? 0, cpm: r => r.cpm, requests: r => r.requests, matches: r => r.matches, rate: r => r.rate };
 export function visibleRows() {
   const q = ui.q.trim().toLowerCase(), f = ui.filters;
   const rows = app.state.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q)).map(rowOf)
@@ -66,12 +66,17 @@ export function visibleRows() {
 }
 
 /* ---------- Table presets ---------- */
-export const ALL_COLS = ['id', 'segment', 'status', 'activity', 'owners', 'users', 'cpm', 'requests', 'matches', 'rate'];
+export const ALL_COLS = ['id', 'segment', 'status', 'activity', 'owners', 'created', 'modified', 'users', 'cpm', 'requests', 'matches', 'rate'];
+const DEFAULT_COLS = ALL_COLS.filter(id => id !== 'created');
 const activePreset = () => app.state.presets.find(p => p.id === app.state.presetId);
-export const activeCols = () => activePreset()?.cols ?? ALL_COLS;
+export const activeCols = () => activePreset()?.cols ?? DEFAULT_COLS;
 export const presetLabel = () => activePreset()?.name ?? t('presetDefault');
 export const presetNameOk = name => { const n = name.trim().toLowerCase(); return !!n && n !== 'default' && !app.state.presets.some(p => p.name.toLowerCase() === n); };
-export const presetDraft = () => { const cols = activeCols(); return { name: '', cols: [...cols.map(id => ({ id, on: true })), ...ALL_COLS.filter(id => !cols.includes(id)).map(id => ({ id, on: false }))] }; };
+export function presetDraft() {
+  const cols = activeCols().map(id => ({ id, on: true }));
+  ALL_COLS.forEach((id, i) => { if (!cols.some(c => c.id === id)) cols.splice(cols.findIndex(c => c.id === ALL_COLS[i - 1]) + 1, 0, { id, on: false }); });   // a hidden column stands after its usual neighbour
+  return { name: '', cols };
+}
 
 /* ---------- Form ---------- */
 let uid = 0;

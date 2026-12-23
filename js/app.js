@@ -103,8 +103,10 @@ async function commit(stay) {
   const name = f.name.trim(), s = app.state;
   if (f.id) {
     const item = m.itemById(f.id);
-    if (!m.sameLogic(item.groups, groups)) { item.change = null; if (item.status === 'locked') item.status = 'off'; }
-    Object.assign(item, { name, groups, dsps: DSPS.filter(d => f.dsps.includes(d)) });
+    const next = DSPS.filter(d => f.dsps.includes(d)), changed = !m.sameLogic(item.groups, groups);
+    if (changed || item.name !== name || item.dsps.join() !== next.join()) item.modifiedAt = Date.now();
+    if (changed) { item.change = null; if (item.status === 'locked') item.status = 'off'; }
+    Object.assign(item, { name, groups, dsps: next });
     f.name = name;
     persist();
     ui.modal = null;
@@ -112,7 +114,7 @@ async function commit(stay) {
     return toast(t('toastSaved', { id: item.id }));
   }
   const id = 'SEG-' + String(s.nextId++).padStart(4, '0'), dsps = DSPS.filter(d => f.dsps.includes(d));
-  s.items.unshift({ id, name, status: 'on', change: null, createdDaysAgo: 0, dsps, groups, requests: {} });
+  s.items.unshift({ id, name, status: 'on', change: null, createdAt: Date.now(), modifiedAt: Date.now(), dsps, groups, requests: {} });
   persist();
   m.resetTableUi();
   ui.newId = id;
@@ -121,6 +123,7 @@ async function commit(stay) {
 }
 function setStatus(item, status) {
   item.status = status;
+  item.modifiedAt = Date.now();
   persist();
   toast(t(status === 'on' ? 'toastOn' : 'toastOff', { id: item.id }));
 }

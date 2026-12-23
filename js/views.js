@@ -40,17 +40,20 @@ const usersCell = r => {
 const statCell = (r, v, text) => !r.size ? loader() : html`<span class="${v ? '' : 'zero'}">${text}</span>`;
 const ACT_COLOR = { used: GREEN, never: '#855400', not24: '#855400', off: GREY, below: '#B93227' };
 
+const dateCell = ms => html`<span class="muted">${fmtDate(new Date(ms))}</span>`;
 const COLS = {
-  id: { w: 6.5, label: 'colId', sort: true, cell: r => html`<span class="muted">${r.item.id}</span>` },
-  segment: { w: 18, label: 'colSegment', sort: true, filter: true, cell: r => html`<a href="#/edit/${r.item.id}" title="${r.item.name}">${r.item.name}</a>` },
-  status: { w: 5, label: 'colStatus', cell: r => toggle(r.item, r.size) },
-  activity: { w: 10.5, label: 'colActivity', filter: true, cell: r => html`<span style="color:${ACT_COLOR[r.act]}">${m.activityText(r)}</span>` },
-  owners: { w: 19.5, label: 'colOwners', filter: true, cell: r => { const names = r.owners.map(o => ownerById(o).name); return html`<span class="owners">${names.slice(0, 2).map(chip)}${names.length > 2 && html`<span class="chip" tabindex="0" data-tip="${names.join(', ')}">+${names.length - 2}</span>`}</span>`; } },
-  users: { w: 11, label: 'colUsers', sort: true, right: true, cell: usersCell },
-  cpm: { w: 6.5, label: 'colCpm', sort: true, right: true, cell: r => money(r.cpm) },
-  requests: { w: 7.5, label: 'colRequests', sort: true, right: true, cell: r => html`<span class="${r.requests ? '' : 'zero'}">${num(r.requests)}</span>` },
-  matches: { w: 6.5, label: 'colMatches', sort: true, right: true, cell: r => statCell(r, r.matches, num(r.matches)) },
-  rate: { w: 6.5, label: 'colRate', sort: true, right: true, tip: 'rateHint', cell: r => statCell(r, r.matches, r.matches ? (r.rate * 100).toFixed(2) + '%' : '0%') }
+  id: { w: 6, label: 'colId', sort: true, cell: r => html`<span class="muted">${r.item.id}</span>` },
+  segment: { w: 16.5, label: 'colSegment', sort: true, filter: true, cell: r => html`<a href="#/edit/${r.item.id}" title="${r.item.name}">${r.item.name}</a>` },
+  status: { w: 4.5, label: 'colStatus', cell: r => toggle(r.item, r.size) },
+  activity: { w: 10, label: 'colActivity', filter: true, cell: r => html`<span style="color:${ACT_COLOR[r.act]}">${m.activityText(r)}</span>` },
+  owners: { w: 18, label: 'colOwners', filter: true, cell: r => { const names = r.owners.map(o => ownerById(o).name); return html`<span class="owners">${names.slice(0, 2).map(chip)}${names.length > 2 && html`<span class="chip" tabindex="0" data-tip="${names.join(', ')}">+${names.length - 2}</span>`}</span>`; } },
+  created: { w: 7, label: 'colCreated', sort: true, cell: r => dateCell(r.item.createdAt) },
+  modified: { w: 7, label: 'colModified', sort: true, cell: r => dateCell(r.item.modifiedAt) },
+  users: { w: 10, label: 'colUsers', sort: true, right: true, cell: usersCell },
+  cpm: { w: 6, label: 'colCpm', sort: true, right: true, cell: r => money(r.cpm) },
+  requests: { w: 7, label: 'colRequests', sort: true, right: true, cell: r => html`<span class="${r.requests ? '' : 'zero'}">${num(r.requests)}</span>` },
+  matches: { w: 6, label: 'colMatches', sort: true, right: true, cell: r => statCell(r, r.matches, num(r.matches)) },
+  rate: { w: 6, label: 'colRate', sort: true, right: true, tip: 'rateHint', cell: r => statCell(r, r.matches, r.matches ? (r.rate * 100).toFixed(2) + '%' : '0%') }
 };
 const colName = id => t(COLS[id].label);
 /* Right-aligned columns are metrics. A vertical line separates them from the descriptive columns, in any preset. */
@@ -62,7 +65,7 @@ function th(id, i, cols) {
     ? html`<button type="button" data-act="sort" data-col="${id}" data-f="sort-${id}" ${c.tip ? html`data-tip="${t(c.tip)}"` : html`title="${t(s === 'asc' ? 'sortDesc' : 'sortAsc')}"`}>${name}${s && icon(s === 'asc' ? 'sortAsc' : 'sortDesc', GREEN, 12)}</button>`
     : name;
   const filter = c.filter && html`<button type="button" data-act="pop" data-pop="filter:${id}" aria-label="${t('filterBy', { name })}" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'filter:' + id ? 'true' : 'false'}">${icon('filter', GREEN, 14, 2, active ? GREEN : 'none')}</button>`;
-  return html`<th scope="col" class="${cellClass(id, i, cols)}" style="width:${c.w}%" ${on(s, `aria-sort="${s === 'asc' ? 'ascending' : 'descending'}"`)}><span class="th">${label}${filter}</span></th>`;
+  return html`<th scope="col" class="${cellClass(id, i, cols)}" style="width:${(c.w / cols.reduce((a, x) => a + COLS[x].w, 3) * 100).toFixed(2)}%" ${on(s, `aria-sort="${s === 'asc' ? 'ascending' : 'descending'}"`)}><span class="th">${label}${filter}</span></th>`;
 }
 
 function tableView() {
@@ -76,7 +79,7 @@ function tableView() {
 <button type="button" class="pill" style="width:220px" data-act="pop" data-pop="preset" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'preset' ? 'true' : 'false'}"><span>${preset}</span>${icon('down')}</button></div>
 <div><span class="upd">${icon('refresh', GREEN)}${t('recalculated', { time: time(lastUpdate()) })}</span>
 <button type="button" class="pill" style="width:240px" data-act="pop" data-pop="cal" aria-label="${t('period', { range })}" aria-haspopup="true" aria-expanded="${ui.pop?.id === 'cal' ? 'true' : 'false'}"><span>${range}</span>${icon('calendar')}</button></div></div>
-<div class="tbl"><table class="t ${cols.length < 8 ? 'few' : ''}"><thead><tr>${cols.map(th)}<th scope="col" class="r" style="width:3.5%"><span class="th"><button type="button" class="ico" style="margin:-6px 0" data-act="pop" data-pop="preset:gear" aria-label="${t('colActions')}. ${t('presetColumns')}" title="${t('presetColumns')}" aria-haspopup="true">${icon('gear')}</button></span></th></tr></thead>
+<div class="tbl"><table class="t ${cols.length < 8 ? 'few' : ''}"><thead><tr>${cols.map(th)}<th scope="col" class="r" style="width:3%"><span class="th"><button type="button" class="ico" style="margin:-6px 0" data-act="pop" data-pop="preset:gear" aria-label="${t('colActions')}. ${t('presetColumns')}" title="${t('presetColumns')}" aria-haspopup="true">${icon('gear')}</button></span></th></tr></thead>
 <tbody>${shown.length ? shown.map(r => html`<tr class="${ui.newId === r.item.id ? 'new' : ''}">${cols.map((id, i) => id === 'segment' ? html`<th scope="row" class="${cellClass(id, i, cols)}">${COLS[id].cell(r)}</th>` : html`<td class="${cellClass(id, i, cols)}">${COLS[id].cell(r)}</td>`)}<td><span class="end"><a class="ico" href="#/new?from=${r.item.id}" title="${t('duplicate')}" aria-label="${t('duplicate')}: ${r.item.name}">${icon('copy', GREEN)}</a></span></td></tr>`) : html`<tr><td class="none" colspan="${cols.length + 1}">${t('noResults')}</td></tr>`}</tbody></table>
 ${rows.length > 0 && html`<div class="pages"><button type="button" class="ico" data-act="page" data-d="-1" aria-label="${t('previousPage')}" ${on(!ui.page, 'disabled')}>${icon('left', ui.page ? GREEN : GREY)}</button>${t('pages', { from: from + 1, to: from + shown.length, total: rows.length })}<button type="button" class="ico" data-act="page" data-d="1" aria-label="${t('nextPage')}" ${on(ui.page >= pages - 1, 'disabled')}>${icon('right', ui.page < pages - 1 ? GREEN : GREY)}</button></div>`}</div></main>`;
 }
