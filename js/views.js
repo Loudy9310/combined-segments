@@ -44,9 +44,9 @@ const dateCell = ms => html`<span class="muted">${fmtDate(new Date(ms))}</span>`
 const COLS = {
   id: { w: 6, label: 'colId', sort: true, cell: r => html`<span class="muted">${r.item.id}</span>` },
   segment: { w: 16.5, label: 'colSegment', sort: true, filter: true, cell: r => html`<a href="#/edit/${r.item.id}" title="${r.item.name}">${r.item.name}</a>` },
-  status: { w: 4.5, label: 'colStatus', cell: r => toggle(r.item, r.size) },
-  activity: { w: 10, label: 'colActivity', filter: true, cell: r => html`<span style="color:${ACT_COLOR[r.act]}">${m.activityText(r)}</span>` },
-  owners: { w: 18, label: 'colOwners', filter: true, cell: r => { const names = r.owners.map(o => ownerById(o).name); return html`<span class="owners">${names.slice(0, 2).map(chip)}${names.length > 2 && html`<span class="chip" tabindex="0" data-tip="${names.join(', ')}">+${names.length - 2}</span>`}</span>`; } },
+  status: { w: 4.5, label: 'colStatus', sort: true, cell: r => toggle(r.item, r.size) },
+  activity: { w: 10, label: 'colActivity', sort: true, filter: true, cell: r => html`<span style="color:${ACT_COLOR[r.act]}">${m.activityText(r)}</span>` },
+  owners: { w: 18, label: 'colOwners', filter: true, cell: r => { const names = r.owners.map(o => ownerById(o).name); return html`<span class="owners">${names.map(chip)}${names.length > 1 && html`<span class="chip" tabindex="0" data-tip="${names.join(', ')}">+${names.length}</span>`}</span>`; } },
   created: { w: 7, label: 'colCreated', sort: true, cell: r => dateCell(r.item.createdAt) },
   modified: { w: 7, label: 'colModified', sort: true, cell: r => dateCell(r.item.modifiedAt) },
   users: { w: 10, label: 'colUsers', sort: true, right: true, cell: usersCell },
@@ -55,6 +55,24 @@ const COLS = {
   matches: { w: 6, label: 'colMatches', sort: true, right: true, cell: r => statCell(r, r.matches, num(r.matches)) },
   rate: { w: 6, label: 'colRate', sort: true, right: true, tip: 'rateHint', cell: r => statCell(r, r.matches, r.matches ? (r.rate * 100).toFixed(2) + '%' : '0%') }
 };
+/* Every owner is in the page; the ones that do not fit the column are hidden behind "+N". */
+export function fitOwners() {
+  const rows = [...document.querySelectorAll('.owners')].filter(r => r.children.length > 1);
+  rows.forEach(r => { [...r.children].forEach(c => { c.hidden = false; }); r.lastElementChild.textContent = '+' + (r.children.length - 1); });
+  const GAP = 4, plan = rows.map(r => {   // measure everything first, then change the page
+    const w = [...r.children].map(c => c.getBoundingClientRect().width + GAP), more = w.pop(), room = r.getBoundingClientRect().width + GAP;
+    if (w.reduce((a, b) => a + b, 0) <= room) return w.length;
+    let n = 0, used = more;
+    while (used + w[n] <= room) used += w[n++];
+    return Math.max(1, n);
+  });
+  rows.forEach((r, i) => {
+    const chips = [...r.children], more = chips.pop();
+    chips.forEach((c, k) => { c.hidden = k >= plan[i]; });
+    more.hidden = plan[i] === chips.length;
+    more.textContent = '+' + (chips.length - plan[i]);
+  });
+}
 const colName = id => t(COLS[id].label);
 /* Right-aligned columns are metrics. A vertical line separates them from the descriptive columns, in any preset. */
 const cellClass = (id, i, cols) => (COLS[id].right ? 'r' : '') + (i && !COLS[id].right !== !COLS[cols[i - 1]].right ? ' split' : '');

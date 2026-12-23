@@ -52,8 +52,12 @@ export function filterOptions(col) {
 }
 
 const idNum = r => Number(r.item.id.slice(4));
-const SORT = { id: idNum, segment: r => r.item.name.toLowerCase(), created: r => r.item.createdAt, modified: r => r.item.modifiedAt, users: r => r.size?.size ?? 0, cpm: r => r.cpm, requests: r => r.requests, matches: r => r.matches, rate: r => r.rate };
-export const firstDir = col => col === 'segment' ? 'asc' : 'desc';   // names from A, everything else from the newest or the biggest
+const STATUS_ORDER = ['on', 'off', 'locked'], ACT_ORDER = Object.keys(ACT);
+const SORT = {
+  status: r => STATUS_ORDER.indexOf(r.act === 'below' ? 'locked' : r.item.status),
+  activity: r => ACT_ORDER.indexOf(r.act) - (r.act === 'used' ? r.live : 0),   // more DSPs go first
+  id: idNum, segment: r => r.item.name.toLowerCase(), created: r => r.item.createdAt, modified: r => r.item.modifiedAt, users: r => r.size?.size ?? 0, cpm: r => r.cpm, requests: r => r.requests, matches: r => r.matches, rate: r => r.rate };
+export const firstDir = col => ['segment', 'status', 'activity'].includes(col) ? 'asc' : 'desc';   // names from A, statuses in their own order, everything else from the newest or the biggest
 /* The table is always sorted by a visible column. If a preset hides that column, the newest rows go first. */
 export function currentSort() {
   const cols = activeCols();

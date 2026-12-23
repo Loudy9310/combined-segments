@@ -98,7 +98,10 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 .th{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .th button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;color:inherit;border-radius:4px}
 .th button:hover{color:#232323}
-.owners{display:inline-flex;gap:4px}
+/* The column gets its width from the table, not from the chips */
+.owners{display:flex;gap:4px;width:0;min-width:max(100%,232px);overflow:hidden}
+.owners .chip{flex:none}
+.owners .chip:focus-visible{outline-offset:-2px}
 .zero{color:#66716D}
 .end{display:flex;justify-content:flex-end}
 .pages{position:sticky;left:0;border-top:1px solid #DCE2E0;height:44px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:#55605C}

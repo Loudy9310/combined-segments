@@ -4,7 +4,7 @@ import { ask, need, onAnswer } from './calc.js';
 import * as store from './store.js';
 import * as m from './model.js';
 import { patch, html, icon, setLang, t, listText, day, dayKey, fromKey, lastUpdate } from './ui.js';
-import { pageView, modalView, popView } from './views.js';
+import { pageView, modalView, popView, fitOwners } from './views.js';
 
 const { app, ui } = m;
 const $ = id => document.getElementById(id);
@@ -14,6 +14,7 @@ const persist = () => store.saveState(app.accountId, app.state);
 function render() {
   const el = document.activeElement, f = el?.dataset?.f;
   patch($('page'), pageView());
+  fitOwners();
   patch($('modal'), modalView());
   patch($('pop'), popView());
   $('page').inert = !!ui.modal;
@@ -260,7 +261,7 @@ document.addEventListener('focusin', showTip);
 document.addEventListener('focusout', hideTip);
 document.addEventListener('scroll', e => { hideTip(); if (e.target.classList?.contains('tbl')) closePop(false); }, true);
 
-addEventListener('resize', placePop);
+addEventListener('resize', () => { fitOwners(); placePop(); });
 addEventListener('hashchange', go);
 addEventListener('storage', e => { if (store.isOwnKey(e.key)) { app.state = store.loadState(app.accountId); if (ui.form?.id && !m.itemById(ui.form.id)) toTable(); else render(); } });
 let hour = lastUpdate().getTime();
@@ -271,4 +272,4 @@ app.accountId = store.loadAccountId();
 app.state = store.loadState(app.accountId);
 go();
 need('union', ['S-1001']);   // builds the pool in advance
-document.fonts?.ready.then(placePop);
+document.fonts?.ready.then(() => { fitOwners(); placePop(); });
