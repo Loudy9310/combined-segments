@@ -39,7 +39,7 @@ input::placeholder{color:#757575;opacity:1}
 .top .pill{width:320px;height:36px;border:0;border-radius:20px;flex:0 1 320px;min-width:180px}
 .langs{display:flex;border:1px solid #55605C;border-radius:16px;padding:3px;font-size:12px;line-height:16px;font-weight:500;flex:none}
 .langs button{border:0;background:transparent;color:#FFF;border-radius:13px;padding:4px 10px}
-.langs button[aria-pressed=true]{background:#24CAA2;color:#06231C}
+.langs button[aria-pressed=true]{background:#FFF;color:#0A1A14}
 .user{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#FFF;padding:8px 0;white-space:nowrap;flex:none}
 .crumbs{background:#FFF;min-height:40px;padding:0 24px;display:flex;align-items:center;gap:8px}
 main{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px}
